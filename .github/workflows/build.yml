@@ -15,11 +15,19 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: microsoft/setup-msbuild@v2
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Initialize submodules
+        shell: pwsh
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --recursive
 
       - name: Build zLegit DLL
         run: msbuild .\zLegit\zLegit\zLegit.sln /m /p:Configuration=Release /p:Platform=x64 /verbosity:minimal

@@ -22,7 +22,7 @@ public:
     MappingType GetMappingType() const { return mappingType_; }
     const char* GetMappingName() const;
     const std::string& GetStatusText() const { return statusText_; }
-    int GetCrystalOptimizedCount() const { return crystalOptimizedCount_.load(); }
+    int GetCrystalAutoHitCount() const { return crystalAutoHitCount_.load(); }
     int GetTriggerHitsCount() const { return triggerHitsCount_.load(); }
 
 private:
@@ -33,7 +33,8 @@ private:
     bool CheckAndClearException();
 
     void HandlePendingManualCrystal(jobject player, jobject level, uint64_t nowMs);
-    void RunTriggerBot(jobject player, jobject level, jobject gameMode, jobject hitResult, uint64_t nowMs);
+    void RunTriggerBot(jobject player, jobject gameMode, jobject hitResult, uint64_t nowMs);
+    void RunCrystalAutoHit(jobject player, jobject level, jobject gameMode, jobject hitResult, uint64_t nowMs);
     void RemoveCrystalEntity(jobject level, jint entityId);
 
     JavaVM* jvm_ = nullptr;
@@ -94,7 +95,7 @@ private:
     // Runtime state
     std::atomic<bool> inWorld_{ false };
     std::atomic<bool> leftClickFlag_{ false };
-    std::atomic<int> crystalOptimizedCount_{ 0 };
+    std::atomic<int> crystalAutoHitCount_{ 0 };
     std::atomic<int> triggerHitsCount_{ 0 };
 
     jint pendingCrystalId_ = -1;
@@ -102,6 +103,7 @@ private:
     uint64_t pendingClickTimeMs_ = 0;
 
     uint64_t nextAllowedAttackMs_ = 0;
+    uint64_t nextCrystalAutoHitMs_ = 0;
     uint64_t lastInitRetryMs_ = 0;
 };
 

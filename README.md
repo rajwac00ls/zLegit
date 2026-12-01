@@ -7,7 +7,7 @@ cheat allow !
 
 ## Tentang proyek
 
-Proyek C++ ini memiliki dua bagian: DLL `zLegit` dan executable `zInject`. Kode UI memakai Dear ImGui, sedangkan integrasi Minecraft memakai JNI. Fitur yang tersedia di antarmuka meliputi TriggerBot dan Crystal Optimizer.
+Proyek C++ ini memiliki dua bagian: DLL `zLegit` dan executable `zInject`. Kode UI memakai Dear ImGui, sedangkan integrasi Minecraft memakai JNI. TriggerBot hanya menarget player; fitur Auto-hit End Crystals menyerang crystal yang sedang ditunjuk crosshair dan dapat digunakan terpisah dari Crystal Optimizer.
 
 Target yang dikonfigurasi saat ini adalah Windows x64 dan Minecraft 1.21.11. Pemetaan kelas mencakup Mojmap, Fabric Intermediary, dan mapping obfuscated. Proyek menggunakan API Windows, sehingga build Linux/macOS maupun cross-build Linux-ke-Windows dengan MinGW belum dikonfigurasi atau diuji.
 
@@ -30,4 +30,4 @@ msbuild .\zLegit\zInject\zInject.sln /m /p:Configuration=Release /p:Platform=x64
 
 Atau buka solution masing-masing di Visual Studio dan pilih konfigurasi **Release** serta platform **x64**. Kedua proyek menaruh hasil build di `zLegit\bin\`.
 
-GitHub Actions menjalankan build Release x64 pada runner Windows saat ada push ke `main` atau secara manual. Hasil `zLegit.dll` dan `zInject.exe` tersedia sebagai artifact `zLegit-windows-x64` pada halaman run.
+GitHub Actions menjalankan build Release x64 pada runner Windows saat ada push ke `main` atau secara manual. Semua hasil build yang ada di `zLegit/bin/` diunggah sebagai artifact `zLegit-windows-x64` pada halaman run.

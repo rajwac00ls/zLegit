@@ -9,9 +9,6 @@ struct TriggerBotSettings {
     int keybind = 0; // Virtual-key code (0 = Unbound)
     bool holdMode = false; // false = Toggle, true = Hold
 
-    bool targetPlayers = true;
-    bool targetMobs = false;
-    bool targetCrystals = true;
     bool ignoreInvisible = true;
     bool ignoreUsingItem = true;
     bool respectCooldown = true;
@@ -22,6 +19,7 @@ struct TriggerBotSettings {
 
 struct CrystalOptimizerSettings {
     bool enabled = false;
+    bool autoHit = false;
     int keybind = 0; // Virtual-key code (0 = Unbound)
     int removeDelayMs = 0; // 0 = Instant client-side removal after attack packet
 };

@@ -310,9 +310,7 @@ void JvmBridge::NotifyLeftClick() {
 void JvmBridge::RemoveCrystalEntity(jobject level, jint entityId) {
     if (!level || entityId < 0) return;
     env_->CallVoidMethod(level, midClRemoveEntity_, entityId, enumRemovalKilled_);
-    if (!CheckAndClearException()) {
-        crystalOptimizedCount_.fetch_add(1, std::memory_order_relaxed);
-    }
+    CheckAndClearException();
 }
 
 void JvmBridge::HandlePendingManualCrystal(jobject player, jobject level, uint64_t nowMs) {
@@ -339,7 +337,7 @@ void JvmBridge::HandlePendingManualCrystal(jobject player, jobject level, uint64
     }
 }
 
-void JvmBridge::RunTriggerBot(jobject player, jobject level, jobject gameMode, jobject hitResult, uint64_t nowMs) {
+void JvmBridge::RunTriggerBot(jobject player, jobject gameMode, jobject hitResult, uint64_t nowMs) {
     const auto& cfg = g_Config.triggerBot;
     bool active = false;
     if (cfg.holdMode) {
@@ -368,40 +366,23 @@ void JvmBridge::RunTriggerBot(jobject player, jobject level, jobject gameMode, j
     jboolean removed = env_->CallBooleanMethod(target, midEntIsRemoved_);
     if (CheckAndClearException() || !alive || removed) return;
 
-    bool isCrystal = env_->IsInstanceOf(target, clsEndCrystal_) == JNI_TRUE;
-    bool isPlayer = !isCrystal && (env_->IsInstanceOf(target, clsPlayer_) == JNI_TRUE);
-    bool isLiving = !isCrystal && !isPlayer && (env_->IsInstanceOf(target, clsLivingEntity_) == JNI_TRUE);
+    if (env_->IsInstanceOf(target, clsPlayer_) != JNI_TRUE) return;
 
-    if (isCrystal) {
-        if (!cfg.targetCrystals) return;
-    } else if (isPlayer) {
-        if (!cfg.targetPlayers) return;
-        jboolean spec = env_->CallBooleanMethod(target, midEntIsSpectator_);
-        if (CheckAndClearException() || spec) return;
-    } else if (isLiving) {
-        if (!cfg.targetMobs) return;
-    } else {
-        return;
-    }
+    jboolean spec = env_->CallBooleanMethod(target, midEntIsSpectator_);
+    if (CheckAndClearException() || spec) return;
 
-    if (cfg.ignoreInvisible && !isCrystal) {
+    if (cfg.ignoreInvisible) {
         jboolean invis = env_->CallBooleanMethod(target, midEntIsInvisible_);
         if (CheckAndClearException() || invis) return;
     }
 
-    if (!isCrystal && cfg.respectCooldown) {
+    if (cfg.respectCooldown) {
         jfloat scale = env_->CallFloatMethod(player, midPlrGetAttackStrength_, 0.5f);
         if (CheckAndClearException()) return;
         if (scale < cfg.cooldownThreshold) return;
     }
 
     if (nowMs < nextAllowedAttackMs_) return;
-
-    jint targetId = -1;
-    if (isCrystal && g_Config.crystalOptimizer.enabled) {
-        targetId = env_->CallIntMethod(target, midEntGetId_);
-        if (CheckAndClearException()) targetId = -1;
-    }
 
     // Attack entity + swing hand on client render thread
     env_->CallVoidMethod(gameMode, midGmAttack_, player, target);
@@ -411,24 +392,62 @@ void JvmBridge::RunTriggerBot(jobject player, jobject level, jobject gameMode, j
 
     triggerHitsCount_.fetch_add(1, std::memory_order_relaxed);
 
-    // If Crystal Optimizer is active and we hit an EndCrystal, remove it client-side
-    if (isCrystal && g_Config.crystalOptimizer.enabled && targetId >= 0) {
+    int lo = (std::min)(cfg.minDelayMs, cfg.maxDelayMs);
+    int hi = (std::max)(cfg.minDelayMs, cfg.maxDelayMs);
+    int delay = RandRange(lo, hi);
+    if (cfg.respectCooldown && delay < 40) {
+        delay = 40; // Avoid double-sending before cooldown ticker registers
+    }
+    nextAllowedAttackMs_ = nowMs + static_cast<uint64_t>(delay);
+}
+
+void JvmBridge::RunCrystalAutoHit(jobject player, jobject level, jobject gameMode, jobject hitResult, uint64_t nowMs) {
+    if (!g_Config.crystalOptimizer.autoHit || g_Config.menuOpen || !hitResult ||
+        nowMs < nextCrystalAutoHitMs_) {
+        return;
+    }
+
+    jobject hitType = env_->CallObjectMethod(hitResult, midHrGetType_);
+    if (CheckAndClearException() || !hitType || !env_->IsSameObject(hitType, enumHitEntity_) ||
+        !env_->IsInstanceOf(hitResult, clsEntityHitResult_)) {
+        return;
+    }
+
+    jobject target = env_->CallObjectMethod(hitResult, midEhrGetEntity_);
+    if (CheckAndClearException() || !target ||
+        env_->IsInstanceOf(target, clsEndCrystal_) != JNI_TRUE) {
+        return;
+    }
+
+    jboolean alive = env_->CallBooleanMethod(target, midEntIsAlive_);
+    jboolean removed = env_->CallBooleanMethod(target, midEntIsRemoved_);
+    if (CheckAndClearException() || !alive || removed) return;
+
+    jint targetId = env_->CallIntMethod(target, midEntGetId_);
+    if (CheckAndClearException()) return;
+
+    env_->CallVoidMethod(gameMode, midGmAttack_, player, target);
+    if (CheckAndClearException()) return;
+
+    nextCrystalAutoHitMs_ = nowMs + 50;
+    crystalAutoHitCount_.fetch_add(1, std::memory_order_relaxed);
+
+    env_->CallVoidMethod(player, midLivSwing_, enumMainHand_);
+    CheckAndClearException();
+
+    if (g_Config.crystalOptimizer.enabled && targetId >= 0) {
         if (g_Config.crystalOptimizer.removeDelayMs <= 0) {
             RemoveCrystalEntity(level, targetId);
         } else {
             pendingCrystalId_ = targetId;
-            pendingClickTick_ = env_->GetIntField(player, fidEntTickCount_) - 1;
+            pendingClickTick_ = env_->GetIntField(player, fidEntTickCount_);
+            if (CheckAndClearException()) {
+                pendingCrystalId_ = -1;
+                return;
+            }
             pendingClickTimeMs_ = nowMs;
         }
     }
-
-    int lo = (std::min)(cfg.minDelayMs, cfg.maxDelayMs);
-    int hi = (std::max)(cfg.minDelayMs, cfg.maxDelayMs);
-    int delay = RandRange(lo, hi);
-    if (!isCrystal && cfg.respectCooldown && delay < 40) {
-        delay = 40; // Avoid double-sending before cooldown ticker registers
-    }
-    nextAllowedAttackMs_ = nowMs + static_cast<uint64_t>(delay);
 }
 
 void JvmBridge::TickOnRenderThread() {
@@ -491,7 +510,8 @@ void JvmBridge::TickOnRenderThread() {
     }
 
     if (!screen) {
-        RunTriggerBot(player, level, gameMode, hitResult, nowMs);
+        RunTriggerBot(player, gameMode, hitResult, nowMs);
+        RunCrystalAutoHit(player, level, gameMode, hitResult, nowMs);
     }
 
     env_->PopLocalFrame(nullptr);

@@ -364,12 +364,6 @@ void Gui::DrawCombatTab(float alpha) {
             ImGui::SameLine(210.0f);
             ImGui::Checkbox("Ignore Invisible", &tb.ignoreInvisible);
 
-            ImGui::Checkbox("Target Players", &tb.targetPlayers);
-            ImGui::SameLine(210.0f);
-            ImGui::Checkbox("Target Mobs", &tb.targetMobs);
-
-            ImGui::Checkbox("Target Crystals", &tb.targetCrystals);
-            ImGui::SameLine(210.0f);
             ImGui::Checkbox("Ignore Using Item", &tb.ignoreUsingItem);
 
             ImGui::Checkbox("Respect 1.9+ Cooldown", &tb.respectCooldown);
@@ -394,7 +388,7 @@ void Gui::DrawCombatTab(float alpha) {
         ImGui::AlignTextToFramePadding();
         ImGui::TextColored(ImVec4(0.75f, 0.53f, 1.00f, alpha), "Crystal Optimizer");
         ImGui::SameLine();
-        ImGui::TextDisabled("(%d cleared)", g_Jvm.GetCrystalOptimizedCount());
+        ImGui::TextDisabled("(%d auto-hit)", g_Jvm.GetCrystalAutoHitCount());
 
         float rightStart = ImGui::GetWindowWidth() - 196.0f;
         ImGui::SameLine(rightStart);
@@ -411,6 +405,9 @@ void Gui::DrawCombatTab(float alpha) {
             ImGui::Separator();
             ImGui::Spacing();
 
+            ImGui::Checkbox("Auto-hit End Crystals", &g_Config.crystalOptimizer.autoHit);
+            ImGui::TextDisabled("Automatically attacks an End Crystal under the crosshair.");
+            ImGui::Spacing();
             ImGui::SliderInt("Remove Delay (ms)", &g_Config.crystalOptimizer.removeDelayMs, 0, 100);
             ImGui::TextDisabled("Removes attacked EndCrystal client-side to reduce placement block.");
         }

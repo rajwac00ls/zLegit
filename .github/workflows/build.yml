@@ -39,7 +39,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: zLegit-windows-x64
-          path: |
-            zLegit/bin/zLegit.dll
-            zLegit/bin/zInject.exe
+          path: zLegit/bin/
           if-no-files-found: error

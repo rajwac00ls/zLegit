@@ -1,0 +1,16 @@
+c:\Users\dell\Downloads\zLegit\zLegit\dllmain.cpp;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\dllmain.obj
+c:\Users\dell\Downloads\zLegit\zLegit\pch.cpp;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\pch.obj
+c:\Users\dell\Downloads\zLegit\zLegit\src\Gui.cpp;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\Gui.obj
+c:\Users\dell\Downloads\zLegit\zLegit\src\Hooks.cpp;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\Hooks.obj
+c:\Users\dell\Downloads\zLegit\zLegit\src\JvmBridge.cpp;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\JvmBridge.obj
+c:\Users\dell\Downloads\zLegit\zLegit\vendor\imgui\imgui.cpp;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\imgui.obj
+c:\Users\dell\Downloads\zLegit\zLegit\vendor\imgui\imgui_draw.cpp;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\imgui_draw.obj
+c:\Users\dell\Downloads\zLegit\zLegit\vendor\imgui\imgui_tables.cpp;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\imgui_tables.obj
+c:\Users\dell\Downloads\zLegit\zLegit\vendor\imgui\imgui_widgets.cpp;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\imgui_widgets.obj
+c:\Users\dell\Downloads\zLegit\zLegit\vendor\imgui\backends\imgui_impl_win32.cpp;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\imgui_impl_win32.obj
+c:\Users\dell\Downloads\zLegit\zLegit\vendor\imgui\backends\imgui_impl_opengl3.cpp;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\imgui_impl_opengl3.obj
+c:\Users\dell\Downloads\zLegit\zLegit\vendor\minhook\src\buffer.c;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\buffer.obj
+c:\Users\dell\Downloads\zLegit\zLegit\vendor\minhook\src\hook.c;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\hook.obj
+c:\Users\dell\Downloads\zLegit\zLegit\vendor\minhook\src\trampoline.c;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\trampoline.obj
+c:\Users\dell\Downloads\zLegit\zLegit\vendor\minhook\src\hde\hde32.c;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\hde32.obj
+c:\Users\dell\Downloads\zLegit\zLegit\vendor\minhook\src\hde\hde64.c;c:\Users\dell\Downloads\zLegit\zLegit\zLegit\x64\Release\hde64.obj

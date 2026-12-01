@@ -1,6 +1,6 @@
-[submodule "imgui"]
+[submodule "zLegit/zLegit/vendor/imgui"]
 	path = zLegit/zLegit/vendor/imgui
 	url = https://github.com/ocornut/imgui.git
-[submodule "minhook"]
+[submodule "zLegit/zLegit/vendor/minhook"]
 	path = zLegit/zLegit/vendor/minhook
 	url = https://github.com/TsudaKageyu/minhook.git

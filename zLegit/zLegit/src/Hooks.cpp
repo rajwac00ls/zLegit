@@ -166,7 +166,7 @@ BOOL WINAPI HookedWglSwapBuffers(HDC hDc) {
         }
 
         if (g_Gui.IsInitialized()) {
-            g_Jvm.TickOnRenderThread();
+            g_Jvm.TickOnRenderThread(hWnd && GetForegroundWindow() == hWnd);
             g_Gui.Render();
         }
     }

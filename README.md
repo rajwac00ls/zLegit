@@ -31,3 +31,7 @@ msbuild .\zLegit\zInject\zInject.sln /m /p:Configuration=Release /p:Platform=x64
 Atau buka solution masing-masing di Visual Studio dan pilih konfigurasi **Release** serta platform **x64**. Kedua proyek menaruh hasil build di `zLegit\bin\`.
 
 GitHub Actions menjalankan build Release x64 pada runner Windows saat ada push ke `main` atau secara manual. Semua hasil build yang ada di `zLegit/bin/` diunggah sebagai artifact `zLegit-windows-x64` pada halaman run.
+
+## Fabric AutoCrystal
+
+Mod client Fabric terpisah untuk Minecraft 1.21.11 ada di [`zLegit/fabric`](zLegit/fabric/README.md); mod ini tidak menggantikan DLL native. Fitur AutoCrystal diadaptasi dari referensi `freeopensource` berdasarkan izin LOL V2. Atribusi: LOL.

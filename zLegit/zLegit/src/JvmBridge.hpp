@@ -13,7 +13,7 @@ public:
     void Shutdown();
 
     // Must be called ONLY from the Render/Client thread (inside wglSwapBuffers hook)
-    void TickOnRenderThread();
+    void TickOnRenderThread(bool windowFocused);
 
     void NotifyLeftClick();
 

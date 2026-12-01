@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "zlegit_autocrystal",
+  "version": "${version}",
+  "name": "zLegit AutoCrystal",
+  "description": "Client-side AutoCrystal module for Minecraft 1.21.11.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.zlegit.fabric.ZLegitFabricClient"
+    ]
+  },
+  "mixins": [
+    "zlegit-autocrystal.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

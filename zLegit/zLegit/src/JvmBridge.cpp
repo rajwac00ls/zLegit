@@ -328,7 +328,7 @@ void JvmBridge::HandlePendingManualCrystal(jobject player, jobject level, uint64
         return;
     }
 
-    // Wait until Minecraft's runTick() advances so startAttack() has sent the attack packet
+    // The attack is already handled by the time the render hook observes the click.
     if (currentTick > pendingClickTick_) {
         if (nowMs - pendingClickTimeMs_ >= static_cast<uint64_t>(g_Config.crystalOptimizer.removeDelayMs)) {
             RemoveCrystalEntity(level, pendingCrystalId_);
@@ -407,6 +407,9 @@ void JvmBridge::RunCrystalAutoHit(jobject player, jobject level, jobject gameMod
         return;
     }
 
+    jboolean usingItem = env_->CallBooleanMethod(player, midLivIsUsingItem_);
+    if (CheckAndClearException() || usingItem) return;
+
     jobject hitType = env_->CallObjectMethod(hitResult, midHrGetType_);
     if (CheckAndClearException() || !hitType || !env_->IsSameObject(hitType, enumHitEntity_) ||
         !env_->IsInstanceOf(hitResult, clsEntityHitResult_)) {
@@ -429,7 +432,7 @@ void JvmBridge::RunCrystalAutoHit(jobject player, jobject level, jobject gameMod
     env_->CallVoidMethod(gameMode, midGmAttack_, player, target);
     if (CheckAndClearException()) return;
 
-    nextCrystalAutoHitMs_ = nowMs + 50;
+    nextCrystalAutoHitMs_ = nowMs + static_cast<uint64_t>(RandRange(30, 50));
     crystalAutoHitCount_.fetch_add(1, std::memory_order_relaxed);
 
     env_->CallVoidMethod(player, midLivSwing_, enumMainHand_);
@@ -440,7 +443,7 @@ void JvmBridge::RunCrystalAutoHit(jobject player, jobject level, jobject gameMod
             RemoveCrystalEntity(level, targetId);
         } else {
             pendingCrystalId_ = targetId;
-            pendingClickTick_ = env_->GetIntField(player, fidEntTickCount_);
+            pendingClickTick_ = env_->GetIntField(player, fidEntTickCount_) - 1;
             if (CheckAndClearException()) {
                 pendingCrystalId_ = -1;
                 return;
@@ -450,7 +453,7 @@ void JvmBridge::RunCrystalAutoHit(jobject player, jobject level, jobject gameMod
     }
 }
 
-void JvmBridge::TickOnRenderThread() {
+void JvmBridge::TickOnRenderThread(bool windowFocused) {
     if (!initialized_) {
         if (!InitOnRenderThread()) return;
     }
@@ -481,7 +484,7 @@ void JvmBridge::TickOnRenderThread() {
     uint64_t nowMs = NowMs();
 
     // Consume manual left click for Crystal Optimizer
-    if (leftClickFlag_.exchange(false, std::memory_order_acq_rel)) {
+    if (leftClickFlag_.exchange(false, std::memory_order_acq_rel) && windowFocused) {
         if (g_Config.crystalOptimizer.enabled && !g_Config.menuOpen && !screen && hitResult) {
             jint missTime = env_->GetIntField(mc, fidMcMissTime_);
             if (!CheckAndClearException() && missTime <= 0) {
@@ -494,7 +497,7 @@ void JvmBridge::TickOnRenderThread() {
                         jint curTick = env_->GetIntField(player, fidEntTickCount_);
                         if (!CheckAndClearException() && cid >= 0) {
                             pendingCrystalId_ = cid;
-                            pendingClickTick_ = curTick;
+                            pendingClickTick_ = curTick - 1;
                             pendingClickTimeMs_ = nowMs;
                         }
                     }
@@ -509,7 +512,7 @@ void JvmBridge::TickOnRenderThread() {
         pendingCrystalId_ = -1;
     }
 
-    if (!screen) {
+    if (!screen && windowFocused) {
         RunTriggerBot(player, gameMode, hitResult, nowMs);
         RunCrystalAutoHit(player, level, gameMode, hitResult, nowMs);
     }

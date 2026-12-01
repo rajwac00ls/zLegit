@@ -1,0 +1,26 @@
+# Visual Studio and native build outputs
+.vs/
+**/x64/
+**/Debug/
+**/Release/
+*.user
+*.suo
+*.obj
+*.pdb
+*.pch
+*.iobj
+*.ipdb
+*.tlog/
+*.recipe
+
+# Gradle and Java build outputs
+.gradle/
+**/.gradle/
+**/build/
+**/out/
+
+# Rust build outputs
+**/target/
+
+# Native release artifacts
+/zLegit/bin/
